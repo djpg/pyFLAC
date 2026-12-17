@@ -65,7 +65,10 @@ Binary wheels for CPython 3.13 and 3.14
 The Binary wheels workflow builds standard GIL-enabled CPython wheels on
 Linux (glibc x86_64 and ARM64), macOS (Intel and Apple Silicon) and Windows
 (x64). Enable Actions in the fork and open a pull request against develop
-or main. Pushes to those branches and version tags also trigger builds.
+or main. Pull requests and pushes to those branches build Linux, Windows
+and Intel macOS wheels. Pushing a tag matching ``v*`` also builds Apple
+Silicon wheels. To test Apple Silicon separately, select Actions, Binary
+wheels, Run workflow and choose ``apple-silicon`` (default) or ``all``.
 Each job installs its wheels outside the checkout and runs the test suite.
 
 Download the artifact matching your system from the workflow run, extract
