@@ -101,7 +101,9 @@ class TestFileDecoder(unittest.TestCase):
     def setUp(self):
         self.decoder = None
         self.callback_called = False
-        self.temp_file = tempfile.NamedTemporaryFile(suffix='.wav')
+        temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(temp_dir.cleanup)
+        self.output_path = pathlib.Path(temp_dir.name) / 'output.wav'
         self.default_kwargs = {'input_file': None}
 
     def test_process_invalid_file(self):
@@ -122,7 +124,7 @@ class TestFileDecoder(unittest.TestCase):
         """ Test that a mono FLAC file can be processed """
         test_file = pathlib.Path(__file__).parent / 'data/mono.flac'
         self.default_kwargs['input_file'] = test_file
-        self.default_kwargs['output_file'] = pathlib.Path(self.temp_file.name)
+        self.default_kwargs['output_file'] = self.output_path
         self.decoder = FileDecoder(**self.default_kwargs)
         self.assertIsNotNone(self.decoder.process())
 
@@ -130,7 +132,7 @@ class TestFileDecoder(unittest.TestCase):
         """ Test that a stereo FLAC file can be processed """
         test_file = pathlib.Path(__file__).parent / 'data/stereo.flac'
         self.default_kwargs['input_file'] = test_file
-        self.default_kwargs['output_file'] = pathlib.Path(self.temp_file.name)
+        self.default_kwargs['output_file'] = self.output_path
         self.decoder = FileDecoder(**self.default_kwargs)
         self.assertIsNotNone(self.decoder.process())
 
@@ -138,7 +140,7 @@ class TestFileDecoder(unittest.TestCase):
         """ Test that a 5.1 surround FLAC file can be processed """
         test_file = pathlib.Path(__file__).parent / 'data/surround.flac'
         self.default_kwargs['input_file'] = test_file
-        self.default_kwargs['output_file'] = pathlib.Path(self.temp_file.name)
+        self.default_kwargs['output_file'] = self.output_path
         self.decoder = FileDecoder(**self.default_kwargs)
         self.assertIsNotNone(self.decoder.process())
 
@@ -146,7 +148,7 @@ class TestFileDecoder(unittest.TestCase):
         """ Test that a 32-bit FLAC file can be processed """
         test_file = pathlib.Path(__file__).parent / 'data/32bit.flac'
         self.default_kwargs['input_file'] = test_file
-        self.default_kwargs['output_file'] = pathlib.Path(self.temp_file.name)
+        self.default_kwargs['output_file'] = self.output_path
         self.decoder = FileDecoder(**self.default_kwargs)
         self.assertIsNotNone(self.decoder.process())
 
