@@ -402,6 +402,7 @@ class FileEncoder(_Encoder):
         )
         _ffi.release(c_output_filename)
         if rc != _lib.FLAC__STREAM_ENCODER_INIT_STATUS_OK:
+            self.finish()
             raise EncoderInitException(rc)
 
         self._initialised = True
