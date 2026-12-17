@@ -64,3 +64,10 @@ test-command = "python -m unittest discover -s \"{project}/tests\""
 [tool.cibuildwheel.windows]
 # __init__.py loads the bundled DLL by absolute path before importing CFFI.
 repair-wheel-command = ""
+
+[tool.cibuildwheel.linux]
+# The bundled aarch64 libFLAC uses GLIBC_2.29 symbols.
+manylinux-aarch64-image = "manylinux_2_34"
+
+[tool.cibuildwheel.macos]
+environment = { MACOSX_DEPLOYMENT_TARGET = "13.0" }
