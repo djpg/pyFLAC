@@ -378,11 +378,7 @@ class FileEncoder(_Encoder):
             raise ValueError(f'WAV input data type must be either PCM_16 or PCM_32: Got {info.subtype}')
 
         self.__raw_audio, sample_rate = sf.read(str(input_file), dtype=dtype)
-        if output_file:
-            self.__output_file = output_file
-        else:
-            output_file = tempfile.NamedTemporaryFile(suffix='.flac')
-            self.__output_file = Path(output_file.name)
+        self.__output_file = output_file
 
         self._sample_rate = sample_rate
         self._blocksize = blocksize
@@ -420,10 +416,22 @@ class FileEncoder(_Encoder):
         Raises:
             EncoderProcessException: if an error occurs when processing the samples
         """
-        super().process(self.__raw_audio)
-        self.finish()
-        with open(self.__output_file, 'rb') as f:
-            return f.read()
+        if self.__output_file is not None:
+            return self._process_file()
+
+        with tempfile.TemporaryDirectory() as directory:
+            self.__output_file = Path(directory) / 'output.flac'
+            try:
+                return self._process_file()
+            finally:
+                self.__output_file = None
+
+    def _process_file(self):
+        try:
+            super().process(self.__raw_audio)
+        finally:
+            self.finish()
+        return Path(self.__output_file).read_bytes()
 
 
 @_ffi.def_extern(error=_lib.FLAC__STREAM_ENCODER_WRITE_STATUS_FATAL_ERROR)

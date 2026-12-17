@@ -228,6 +228,7 @@ class TestFileEncoder(unittest.TestCase):
         self.output_path = pathlib.Path(temp_dir.name) / 'output.flac'
         self.default_kwargs = {
             'input_file': self.test_file,
+            'output_file': self.output_path,
             'blocksize': DEFAULT_BLOCKSIZE,
             'verify': True
         }
@@ -252,6 +253,10 @@ class TestFileEncoder(unittest.TestCase):
         self.default_kwargs['streamable_subset'] = False
         self.encoder = FileEncoder(**self.default_kwargs)
         self.encoder._init()
+        self.encoder.finish()
+
+    def test_implicit_output(self):
+        self.assertTrue(FileEncoder(self.test_file).process().startswith(b'fLaC'))
 
     def test_state(self):
         """ Test that the initial state is ok """
@@ -262,7 +267,6 @@ class TestFileEncoder(unittest.TestCase):
         """ Test that a mono WAV file can be processed """
         test_path = pathlib.Path(__file__).parent.absolute() / 'data/mono.wav'
         self.default_kwargs['input_file'] = test_path
-        self.default_kwargs['output_file'] = self.output_path
         self.encoder = FileEncoder(**self.default_kwargs)
         self.encoder.process()
 
@@ -270,7 +274,6 @@ class TestFileEncoder(unittest.TestCase):
         """ Test that a stereo WAV file can be processed """
         test_path = pathlib.Path(__file__).parent.absolute() / 'data/stereo.wav'
         self.default_kwargs['input_file'] = test_path
-        self.default_kwargs['output_file'] = self.output_path
         self.encoder = FileEncoder(**self.default_kwargs)
         self.encoder.process()
 
@@ -278,7 +281,6 @@ class TestFileEncoder(unittest.TestCase):
         """ Test that a 5.1 surround WAV file can be processed """
         test_path = pathlib.Path(__file__).parent.absolute() / 'data/surround.wav'
         self.default_kwargs['input_file'] = test_path
-        self.default_kwargs['output_file'] = self.output_path
         self.encoder = FileEncoder(**self.default_kwargs)
         self.encoder.process()
 
@@ -286,7 +288,6 @@ class TestFileEncoder(unittest.TestCase):
         """ Test that a 32 bit WAV file can be processed """
         test_path = pathlib.Path(__file__).parent.absolute() / 'data/32bit.wav'
         self.default_kwargs['input_file'] = test_path
-        self.default_kwargs['output_file'] = self.output_path
         self.encoder = FileEncoder(**self.default_kwargs)
         self.encoder.process()
 
